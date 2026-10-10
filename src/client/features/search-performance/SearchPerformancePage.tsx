@@ -6,6 +6,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { SearchPerformanceSourceToggle } from "@/client/features/search-performance/SearchPerformanceSourceToggle";
 import {
   PageFrame,
   PageHead,
@@ -243,23 +244,31 @@ export function SearchPerformancePage({
       <PageFrame
         head={
           <PageHead
-            title="GSC Insights"
-            description="How people find this site on Google: clicks, impressions and rankings from Search Console."
+            title="Search Performance"
+            description="How people find this site on Google and Bing: clicks, impressions and rankings."
             actions={
-              property ? (
-                <Link
-                  className="o-btn o-btn-quiet o-sm sp-property"
-                  to="/p/$projectId/settings/integrations"
-                  params={{ projectId }}
-                  title={`${property}: change the Search Console property`}
-                >
-                  <GoogleGlyph className="sp-glyph" />
-                  <span className="sp-property-name">
-                    {propertyLabel(property)}
-                  </span>
-                  <span className="sp-property-change">Change</span>
-                </Link>
-              ) : null
+              <div className="flex flex-wrap items-center gap-2">
+                <SearchPerformanceSourceToggle
+                  value={search.source ?? "gsc"}
+                  onChange={(source) =>
+                    onSearchChange({ source, page: undefined })
+                  }
+                />
+                {property ? (
+                  <Link
+                    className="o-btn o-btn-quiet o-sm sp-property"
+                    to="/p/$projectId/settings/integrations"
+                    params={{ projectId }}
+                    title={`${property}: change the Search Console property`}
+                  >
+                    <GoogleGlyph className="sp-glyph" />
+                    <span className="sp-property-name">
+                      {propertyLabel(property)}
+                    </span>
+                    <span className="sp-property-change">Change</span>
+                  </Link>
+                ) : null}
+              </div>
             }
           />
         }

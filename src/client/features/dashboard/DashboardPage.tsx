@@ -25,6 +25,7 @@ import {
 } from "./DashboardAgentCard";
 import { WorkspaceMergeBanner } from "./WorkspaceMergeBanner";
 import { SearchPanel } from "./SearchPanel";
+import { BingCard } from "./BingCard";
 import { Ga4Card } from "./Ga4Card";
 import { RankingsPanel } from "./RankingsPanel";
 import { SiteHealthPanel } from "./SiteHealthPanel";
@@ -111,6 +112,7 @@ export function DashboardPage({
   }
 
   const gscConnected = activation.gsc.connected;
+  const bingConnected = activation.bing.connected;
   const ga4Connected = activation.ga4.connected;
   const agentConnected = isAgentConnected(activation);
   // An agent is connected, but no one in the organization has used OpenSEO
@@ -178,6 +180,7 @@ export function DashboardPage({
               connected={gscConnected}
               siteUrl={activation.gsc.siteUrl}
             />
+            <BingCard projectId={projectId} connected={bingConnected} />
             {ga4Connected || !activation.ga4.cardDismissedAt ? (
               <Ga4Card projectId={projectId} connected={ga4Connected} />
             ) : null}

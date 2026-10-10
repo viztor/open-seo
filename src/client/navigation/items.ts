@@ -2,6 +2,7 @@ import {
   BookmarkSimpleIcon,
   TerminalWindowIcon,
   BrainIcon,
+  ChartBarIcon,
   ChartLineIcon,
   ClipboardTextIcon,
   FileTextIcon,
@@ -14,7 +15,6 @@ import {
   TrendUpIcon,
 } from "@phosphor-icons/react";
 import { linkOptions } from "@tanstack/react-router";
-import { GoogleGlyphMuted } from "@/client/features/gsc/GoogleGlyph";
 
 const projectNavItems = [
   {
@@ -47,8 +47,8 @@ const projectNavItems = [
   },
   {
     to: "/p/$projectId/search-performance" as const,
-    label: "GSC Insights",
-    icon: GoogleGlyphMuted,
+    label: "Search Performance",
+    icon: ChartBarIcon,
   },
   {
     to: "/p/$projectId/domain" as const,

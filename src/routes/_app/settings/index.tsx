@@ -4,6 +4,7 @@ import { MonitorIcon, MoonIcon, SunIcon } from "@phosphor-icons/react";
 import { btnClass, Seg } from "@/client/components/optic";
 import { ApiKeySettings } from "@/client/features/settings/ApiKeySettings";
 import { DistanceUnitSetting } from "@/client/features/settings/DistanceUnitSetting";
+import { BingAccountsSettings } from "@/client/features/settings/BingAccountsSettings";
 import { everyAppAccountQueryOptions } from "@/client/features/every-app/everyAppAccountQueries";
 import { ImportFromSelfHosted } from "@/client/features/every-app/ImportFromSelfHosted";
 import { MoveToEveryAppSettings } from "@/client/features/every-app/MoveToEveryAppSettings";
@@ -36,6 +37,8 @@ function PersonalSettings() {
         </Row>
         <DistanceUnitSetting />
       </Section>
+
+      <BingAccountsSettings />
 
       {isEveryAppClientAuthMode() ? <EveryAppSettings /> : null}
 
