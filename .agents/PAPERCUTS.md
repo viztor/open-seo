@@ -10,6 +10,7 @@ data, or sensitive paths.
 
 ## Open
 
+- [ ] `2026-11-20T19:30:00Z` — `claude` — Creating `.dev.vars` (even with only `TREG_API_TOKEN`) makes plain `pnpm dev` stop reading `.env.local`, so `AUTH_MODE` falls back to `cloudflare_access` and every server function fails with "Missing Cloudflare Access configuration". The Every App docs note that `.env.local` isn't read once `.dev.vars` exists, but plain `pnpm dev` users hit it too. Keep both files in sync, or make the Cloudflare Vite plugin merge them.
 - [ ] `2026-10-19T19:28:32Z` — `codex` — `pnpm cf-typegen` regenerates thousands of unrelated runtime types and changes `Env` inheritance, breaking existing Workflow fixtures and ambient bindings. Split binding generation from runtime updates so a new binding can be generated without an unrelated type migration; meanwhile declare new bindings in `src/env.d.ts`.
 - [ ] `2026-10-10T20:16:00Z` — `claude` — A `pnpm db:migrate:local` run that fails mid-migration leaves the D1 tables created but no `d1_migrations` row, so every later run re-runs the same file and dies with `table \`x\` already exists`. SQLite DDL is not transactional across the whole file, so a failure on a later statement leaves earlier ones committed. Recovery is manual (`INSERT INTO d1_migrations`), and the misleading "already exists" error hides the real cause. Consider applying each migration's statements in a transaction, or reporting which statements succeeded.
 
