@@ -15,6 +15,11 @@ import {
   type BingPickerSelection,
 } from "@/client/features/integrations/BingAccountPicker";
 import { useBingPickerResume } from "@/client/features/integrations/bingLink";
+import {
+  bingConnectionKey,
+  bingDependentKeys,
+  bingSitesKey,
+} from "@/client/features/integrations/bingQueryKeys";
 import { useLinkRedirectPending } from "@/client/features/integrations/linkRedirect";
 import {
   getErrorCode,
@@ -30,9 +35,6 @@ import {
   saveBingApiKey,
   setBingSite,
 } from "@/serverFunctions/bing";
-
-const connectionKey = (projectId: string) => ["bingConnection", projectId];
-const sitesKey = (projectId: string) => ["bingSites", projectId];
 
 /**
  * Connects one project to Bing Webmaster Tools: link a Bing account with
@@ -50,7 +52,7 @@ export function BingConnectionCard({ projectId }: { projectId: string }) {
   const linking = useLinkRedirectPending();
 
   const connectionQuery = useQuery({
-    queryKey: connectionKey(projectId),
+    queryKey: bingConnectionKey(projectId),
     queryFn: () => getBingConnection({ data: { projectId } }),
   });
   const connection = connectionQuery.data;
@@ -62,7 +64,7 @@ export function BingConnectionCard({ projectId }: { projectId: string }) {
     hasCredentials && !adding && picking !== false && (picking || !connected);
 
   const sitesQuery = useQuery({
-    queryKey: sitesKey(projectId),
+    queryKey: bingSitesKey(projectId),
     queryFn: () => listBingSites({ data: { projectId } }),
     enabled: showPicker,
   });
@@ -85,8 +87,12 @@ export function BingConnectionCard({ projectId }: { projectId: string }) {
   }, [sitesQuery.data, selection]);
 
   const invalidate = () => {
-    void queryClient.invalidateQueries({ queryKey: connectionKey(projectId) });
-    void queryClient.invalidateQueries({ queryKey: sitesKey(projectId) });
+    for (const queryKey of [
+      bingConnectionKey(projectId),
+      bingSitesKey(projectId),
+      ...bingDependentKeys(projectId),
+    ])
+      void queryClient.invalidateQueries({ queryKey });
   };
 
   const saveKeyMutation = useMutation({

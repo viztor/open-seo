@@ -26,6 +26,7 @@ export function BingCard({
     queryKey: ["dashboardBingSummary", projectId],
     queryFn: () => getBingSummary({ data: { projectId } }),
     enabled: connected,
+    staleTime: 10 * 60_000,
   });
   const summaryData = summaryQuery.data;
 

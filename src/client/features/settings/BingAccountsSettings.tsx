@@ -57,9 +57,17 @@ export function BingAccountsSettings() {
   const showKey = showKeyForm || !bingOAuthConfigured;
   const invalidate = () => {
     void queryClient.invalidateQueries({ queryKey: accountsKey });
-    // Removing an account cascades its project mappings.
-    void queryClient.invalidateQueries({ queryKey: ["bingConnection"] });
-    void queryClient.invalidateQueries({ queryKey: ["bingSites"] });
+    // Removing an account cascades its project mappings, and every project
+    // surface that read through it is stale.
+    for (const queryKey of [
+      ["bingConnection"],
+      ["bingSites"],
+      ["dashboardActivation"],
+      ["dashboardBingSummary"],
+      ["bingSummary"],
+      ["bingPerformance"],
+    ])
+      void queryClient.invalidateQueries({ queryKey });
   };
 
   const saveMutation = useMutation({

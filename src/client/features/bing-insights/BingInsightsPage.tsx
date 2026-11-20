@@ -72,6 +72,9 @@ export function BingInsightsPage({
   const query = useQuery({
     queryKey: ["bingPerformance", projectId, groupBy],
     queryFn: () => getBingPerformance({ data: { projectId, groupBy } }),
+    // Bing reports daily totals and throttles shared egress, so a tab switch
+    // within a visit must not spend another call.
+    staleTime: 10 * 60_000,
   });
   const data = query.data;
 
@@ -80,6 +83,7 @@ export function BingInsightsPage({
   const summaryQuery = useQuery({
     queryKey: ["bingSummary", projectId],
     queryFn: () => getBingSummary({ data: { projectId } }),
+    staleTime: 10 * 60_000,
   });
   const { connected, summary, trend, coverage, siteUrl } = readSummary(
     summaryQuery.data,
