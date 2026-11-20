@@ -1,12 +1,12 @@
-import { symmetricDecrypt, symmetricEncrypt } from "better-auth/crypto";
 import { and, eq, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db";
 import { account } from "@/db/schema";
-import { getAuth } from "@/lib/auth";
 import { resolveUserContextFromHeaders } from "@/middleware/ensure-user/resolve";
 import { AppError } from "@/server/lib/errors";
 import { responseForAppError } from "@/server/lib/http-errors";
+import { tokenCrypto } from "@/server/lib/oauth-tokens";
+import { getSafeCallbackPath } from "@/server/lib/safe-callback-path";
 import { getPublicOrigin } from "@/server/mcp/public-origin";
 import {
   GA4_DATA_SCOPE,
@@ -95,48 +95,11 @@ const googleTokenResponseSchema = z.object({
 
 type GoogleTokenResponse = z.infer<typeof googleTokenResponseSchema>;
 
-/** Same-origin path to return to after consent. A pathname can start with
- *  `//host`, which browsers treat as protocol-relative, so the reduced path is
- *  re-parsed to prove it still resolves to our origin. Shared with the Bing
- *  grant flow, which has the same open-redirect exposure. */
-export function getSafeCallbackPath(callbackURL: string, publicOrigin: string) {
-  try {
-    const url = new URL(callbackURL, publicOrigin);
-    const path = `${url.pathname}${url.search}${url.hash}`;
-    if (url.origin !== publicOrigin) return "/";
-    if (new URL(path, publicOrigin).origin !== publicOrigin) return "/";
-    return path;
-  } catch {
-    return "/";
-  }
-}
-
 function getRedirectUri(
   publicOrigin: string,
   integration: GoogleOAuthIntegration,
 ) {
   return `${publicOrigin}${integration.callbackPath}`;
-}
-
-/** Token encryption matches Better Auth's own `account` rows so grants
- *  written before this module (and google social-login rows) stay readable.
- *  Shared with the Bing grant flow so both providers' rows encrypt alike. */
-export async function tokenCrypto() {
-  // Imported lazily: auth.ts imports GoogleAccountService, which imports this
-  // module, so a static import would close a cycle.
-  const { getAuth } = await import("@/lib/auth");
-  const ctx = await getAuth().$context;
-  const enabled = Boolean(ctx.options.account?.encryptOAuthTokens);
-  return {
-    encrypt: (value: string) =>
-      enabled
-        ? symmetricEncrypt({ key: ctx.secretConfig, data: value })
-        : value,
-    decrypt: (value: string) =>
-      enabled
-        ? symmetricDecrypt({ key: ctx.secretConfig, data: value })
-        : value,
-  };
 }
 
 async function upsertGrant(input: {

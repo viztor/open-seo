@@ -12,10 +12,8 @@ import {
   BING_OAUTH_PROVIDER_ID,
   BING_OAUTH_SCOPES,
 } from "@/shared/bing";
-import {
-  getSafeCallbackPath,
-  tokenCrypto,
-} from "@/server/features/google/googleOAuth";
+import { tokenCrypto } from "@/server/lib/oauth-tokens";
+import { getSafeCallbackPath } from "@/server/lib/safe-callback-path";
 import { getBingOAuthClientConfig, hasBingOAuthConfig } from "./oauth-config";
 import { consumeState, createState } from "./bingOAuthState";
 
