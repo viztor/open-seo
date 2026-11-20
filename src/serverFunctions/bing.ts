@@ -13,7 +13,12 @@ import {
   BING_GROUP_BY,
   BING_MAX_ROW_LIMIT,
 } from "@/server/features/bing/bingPerformance";
-import { BingAuthError, BingNotConnectedError } from "@/server/lib/bingErrors";
+import {
+  BingAuthError,
+  BingNotConnectedError,
+  BingThrottleError,
+} from "@/server/lib/bingErrors";
+import { AppError } from "@/server/lib/errors";
 import { hasOrgPermission } from "@/lib/org-permissions";
 import { requireOrgPermission } from "@/server/auth/org-gate";
 import { captureServerEvent } from "@/server/lib/posthog";
@@ -22,6 +27,22 @@ import {
   requireAuthenticatedContext,
   requireProjectContext,
 } from "@/serverFunctions/middleware";
+
+/** Bing throttles shared cloud egress, so this is transient and worth its own
+ *  warning line; the client only gets the code. */
+function rethrowBingReadError(error: unknown): never {
+  if (error instanceof BingThrottleError) {
+    console.warn("bing.throttled", {
+      event: "bing.throttled",
+      providerStatus: String(error.status),
+    });
+    throw new AppError(
+      "UPSTREAM_UNAVAILABLE",
+      "Bing is throttling this server's IP address. Retry in a few minutes.",
+    );
+  }
+  throw error;
+}
 
 const projectScopedSchema = z.object({ projectId: z.string().min(1) });
 const saveKeySchema = z.object({ apiKey: z.string().min(1) });
@@ -234,7 +255,7 @@ export const getBingPerformance = createServerFn({ method: "POST" })
       if (error instanceof BingAuthError) {
         return { connected: false as const, requiresReconnect: true };
       }
-      throw error;
+      return rethrowBingReadError(error);
     }
   });
 
@@ -262,6 +283,6 @@ export const getBingSummary = createServerFn({ method: "POST" })
       if (error instanceof BingAuthError) {
         return { connected: false as const, requiresReconnect: true };
       }
-      throw error;
+      return rethrowBingReadError(error);
     }
   });

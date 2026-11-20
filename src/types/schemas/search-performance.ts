@@ -29,7 +29,7 @@ export const GSC_DEVICES = ["DESKTOP", "MOBILE", "TABLET"] as const;
 /** Data sources the Search Performance page can show. Each is rendered
  *  separately — never merged, since the engines define their metrics
  *  differently. */
-export const SEARCH_PERFORMANCE_SOURCES = ["gsc", "bing"] as const;
+const SEARCH_PERFORMANCE_SOURCES = ["gsc", "bing"] as const;
 export type SearchPerformanceSource =
   (typeof SEARCH_PERFORMANCE_SOURCES)[number];
 

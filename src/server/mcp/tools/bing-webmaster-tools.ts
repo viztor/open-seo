@@ -18,6 +18,7 @@ import {
   BingApiError,
   BingAuthError,
   BingNotConnectedError,
+  BingThrottleError,
 } from "@/server/lib/bingErrors";
 import type { BingCrawlIssue } from "@/server/lib/bingClient";
 
@@ -91,6 +92,9 @@ function describeBingError(error: unknown): string {
   }
   if (error instanceof BingAuthError) {
     return "The Bing Webmaster API key was rejected or can no longer be read. Reconnect it to continue.";
+  }
+  if (error instanceof BingThrottleError) {
+    return "Bing is throttling this server's IP address. Retry in a few minutes.";
   }
   if (error instanceof BingApiError) {
     return error.message;

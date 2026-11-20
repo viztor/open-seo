@@ -101,6 +101,8 @@ try {
     "d1_migrations",
     "gsc_connections",
     "ga4_connections",
+    "bing_connections",
+    "bing_credentials",
     "billing_customer_status",
     "telemetry_state",
   ]);

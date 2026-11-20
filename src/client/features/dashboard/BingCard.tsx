@@ -1,19 +1,14 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { CardShell } from "@/client/components/CardShell";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/client/components/ui/table";
 import { BingConnectionCard } from "@/client/features/integrations/BingConnectionCard";
 import { BingWebmasterLogo } from "@/client/features/integrations/BingWebmasterLogo";
 import { getBingSummary } from "@/serverFunctions/bing";
 import { moreDetailsClass } from "@/client/features/dashboard/cardParts";
-import { MetricsSkeleton } from "@/client/features/dashboard/DashboardMetrics";
+import {
+  MetricRow,
+  MetricsSkeleton,
+} from "@/client/features/dashboard/DashboardMetrics";
 import {
   formatCount,
   formatCtr,
@@ -81,38 +76,35 @@ export function BingCard({
           is verified.
         </p>
       ) : (
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Metric</TableHead>
-              <TableHead className="text-right">Value</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {[
-              { label: "Clicks", value: formatCount(total.clicks) },
-              {
-                label: "Impressions",
-                value: formatCount(total.impressions),
-              },
-              { label: "Click-through rate", value: formatCtr(total.ctr) },
-              {
-                label: "Average position",
-                value:
-                  total.position === undefined
-                    ? "—"
-                    : formatPosition(total.position),
-              },
-            ].map((metric) => (
-              <TableRow key={metric.label}>
-                <TableCell>{metric.label}</TableCell>
-                <TableCell className="text-right tabular-nums">
-                  {metric.value}
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+        <MetricRow
+          metrics={[
+            {
+              label: "Clicks",
+              value: formatCount(total.clicks),
+              change: null,
+              dotClass: "bg-chart-1",
+            },
+            {
+              label: "Impressions",
+              value: formatCount(total.impressions),
+              change: null,
+              dotClass: "bg-chart-2",
+            },
+            {
+              label: "Click-through rate",
+              value: formatCtr(total.ctr),
+              change: null,
+            },
+            {
+              label: "Average position",
+              value:
+                total.position === undefined
+                  ? "—"
+                  : formatPosition(total.position),
+              change: null,
+            },
+          ]}
+        />
       )}
     </CardShell>
   );

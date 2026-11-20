@@ -1,5 +1,4 @@
 import { useMemo, useState } from "react";
-import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { type SortingState } from "@tanstack/react-table";
 import { SlidersHorizontal } from "lucide-react";
@@ -16,7 +15,7 @@ import { DataTableTabs } from "@/client/components/table/DataTableToolbar";
 import { TablePagination } from "@/client/components/table/TablePagination";
 import { TabsTrigger } from "@/client/components/ui/tabs";
 import { BingConnectionCard } from "@/client/features/integrations/BingConnectionCard";
-import { SearchPerformanceSourceToggle } from "@/client/features/search-performance/SearchPerformanceSourceToggle";
+import { SearchPerformanceHeader } from "@/client/features/search-performance/SearchPerformanceHeader";
 import { buildBingColumns } from "@/client/features/bing-insights/BingInsightsColumns";
 import { formatCtr } from "@/client/features/search-performance/SearchPerformanceColumns";
 import {
@@ -158,39 +157,16 @@ export function BingInsightsPage({
     }
   };
 
-  const header = (
-    <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-      <div>
-        <h1 className="text-2xl font-semibold">Search Performance</h1>
-        <p className="text-sm text-muted-foreground">
-          See your site&apos;s clicks, impressions, CTR, and position from Bing
-          Webmaster Tools.
-        </p>
-      </div>
-      <div className="flex flex-wrap items-center gap-2 sm:mt-1">
-        {data?.connected ? (
-          <Link
-            to="/p/$projectId/settings/integrations"
-            params={{ projectId }}
-            className="shrink-0 text-sm font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
-          >
-            Change property
-          </Link>
-        ) : null}
-        {onSourceChange ? (
-          <SearchPerformanceSourceToggle
-            value={source}
-            onChange={onSourceChange}
-          />
-        ) : null}
-      </div>
-    </div>
-  );
-
   return (
     <div className="overflow-auto px-4 py-4 pb-24 md:px-6 md:py-6 md:pb-8">
       <div className="mx-auto max-w-7xl space-y-4">
-        {header}
+        <SearchPerformanceHeader
+          projectId={projectId}
+          source={source}
+          connected={data?.connected === true}
+          onSourceChange={onSourceChange}
+          description="See your site's clicks, impressions, CTR, and position from Bing Webmaster Tools."
+        />
 
         {bothPending ? (
           <div className="space-y-4">

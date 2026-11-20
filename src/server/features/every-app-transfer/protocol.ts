@@ -47,6 +47,10 @@ export const EXCLUDED_TABLES = new Set([
   // on the Gateway.
   "gsc_connections",
   "ga4_connections",
+  // Bing keys and grants are encrypted with this install's own secret, and
+  // members connect Bing again on the Gateway.
+  "bing_connections",
+  "bing_credentials",
   // Shopify crawler signatures, encrypted with this install's
   // CRAWLER_ACCESS_SECRET.
   "crawler_credentials",

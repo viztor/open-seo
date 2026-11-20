@@ -10,7 +10,7 @@ export const BING_SORT_BY = [
   "position",
   "date",
 ] as const;
-export type BingSortBy = (typeof BING_SORT_BY)[number];
+type BingSortBy = (typeof BING_SORT_BY)[number];
 
 const BING_DEFAULT_ROW_LIMIT = 100;
 // v1 caps rows-per-call to protect the MCP context window. Bing returns every

@@ -295,6 +295,10 @@ function messageForStatus(status: number, body: string): string {
  *  `www`'s web front door, while `ssl` (the documented API host, and the one the
  *  API-key flow already uses) accepts the same Bearer token. Secrets arrive
  *  already decrypted and are never logged. */
+// Bing's API is slow when it is also throttling, and a stuck call would hold
+// one of the Worker's six outbound connections until the request is killed.
+const BING_TIMEOUT_MS = 30_000;
+
 export function createBingClient(
   opts: { apiKey: string } | { accessToken: string },
 ) {
@@ -316,10 +320,21 @@ export function createBingClient(
     for (const [key, value] of Object.entries(params)) {
       url.searchParams.set(key, value);
     }
-    const response = await fetch(
-      url.toString(),
-      headers ? { headers } : undefined,
-    );
+    let response: Response;
+    try {
+      response = await fetch(url.toString(), {
+        ...(headers ? { headers } : {}),
+        signal: AbortSignal.timeout(BING_TIMEOUT_MS),
+      });
+    } catch (error) {
+      if (error instanceof Error && error.name === "TimeoutError") {
+        throw new BingApiError(
+          504,
+          "Bing Webmaster didn't respond in time. Retry shortly.",
+        );
+      }
+      throw error;
+    }
     if (!response.ok) {
       const body = await response.text().catch(() => "");
       if (isThrottled(body)) {

@@ -22,6 +22,8 @@ import {
   apikey,
   auditLighthouseResults,
   audits,
+  bingConnections,
+  bingCredentials,
   ga4Connections,
   gscConnections,
   invitation,
@@ -348,6 +350,13 @@ async function eraseUser(input: {
     tx
       .delete(ga4Connections)
       .where(eq(ga4Connections.connectedByUserId, userId)),
+    // Bing's per-user API keys and any project mapping made with them or with
+    // the user's delegated OAuth grant. Like the Google connections, neither
+    // column has a user foreign key.
+    tx
+      .delete(bingConnections)
+      .where(eq(bingConnections.connectedByUserId, userId)),
+    tx.delete(bingCredentials).where(eq(bingCredentials.userId, userId)),
     tx.delete(apikey).where(eq(apikey.referenceId, userId)),
     tx
       .update(audits)

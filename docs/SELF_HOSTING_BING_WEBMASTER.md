@@ -3,7 +3,7 @@
 Connecting Bing Webmaster Tools lets OpenSEO pull your real clicks,
 impressions, positions, and crawl details, straight from Bing — through the
 Search Performance page (Google | Bing toggle), the project dashboard card,
-and two MCP tools.
+and three MCP tools.
 
 It's **optional**: OpenSEO runs fine without it, just without Bing data.
 There are two ways to connect, and only the first needs any setup here:
@@ -110,3 +110,8 @@ account key lives under Settings → API Access).
 **Connected, but no sites to pick** — the authorized Bing account has no
 verified sites. Verify the site in
 [Bing Webmaster Tools](https://www.bing.com/webmasters) first, then reconnect.
+
+**"Bing is throttling this server's IP address"** — Bing rate-limits shared
+cloud egress, including Cloudflare Workers' default egress. Wait a few minutes
+and retry; if it keeps happening, route the Worker through an egress IP that
+Bing does not share with other tenants.

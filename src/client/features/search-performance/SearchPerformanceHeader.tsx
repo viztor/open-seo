@@ -11,22 +11,26 @@ export function SearchPerformanceHeader({
   source,
   connected,
   onSourceChange,
+  description = "See your site's clicks, impressions, CTR, and position from Google Search Console.",
 }: {
   projectId: string;
   source: SearchPerformanceSource;
   connected: boolean;
-  onSourceChange: (source: SearchPerformanceSource) => void;
+  onSourceChange?: (source: SearchPerformanceSource) => void;
+  description?: string;
 }) {
   return (
     <PageHeader
       title="Search Performance"
-      description="See your site's clicks, impressions, CTR, and position from Google Search Console."
+      description={description}
       actions={
         <>
-          <SearchPerformanceSourceToggle
-            value={source}
-            onChange={onSourceChange}
-          />
+          {onSourceChange ? (
+            <SearchPerformanceSourceToggle
+              value={source}
+              onChange={onSourceChange}
+            />
+          ) : null}
           {connected ? (
             <Button
               variant="outline"
