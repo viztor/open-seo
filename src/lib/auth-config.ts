@@ -47,6 +47,12 @@ export function createBaseAuthConfig(options?: {
       // by googleOAuth.ts; the key derives from BETTER_AUTH_SECRET.
       encryptOAuthTokens: true,
       accountLinking: {
+        // A Google sign-in whose verified email matches an existing account
+        // signs into that account instead of creating a second one. Password
+        // mode never verifies the local address, so it cannot be the gate.
+        enabled: true,
+        trustedProviders: ["google"],
+        requireLocalEmailVerified: false,
         // Preserve linking a Google sign-in account whose email differs from
         // the current user's email. Data grants use a separate OAuth flow.
         allowDifferentEmails: true,

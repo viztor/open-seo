@@ -46,13 +46,14 @@ function SignInPage() {
     isHostedMode,
     isBetterAuthMode,
     chatGptEnabled,
+    googleLoginEnabled,
   } = useAuthPageState(search.redirect);
   const [showEmailForm, setShowEmailForm] = useState(false);
   // The standalone Docker edition has accounts but no Google sign-in and no
   // emailed password reset: go straight to the email form. Accounts come from
   // invitations, and a fresh installation has nobody to sign in, so its first
   // visitor is sent to create the admin account instead.
-  const emailOnly = isBetterAuthMode && !isHostedMode;
+  const emailOnly = isBetterAuthMode && !isHostedMode && !googleLoginEnabled;
   const emailFormVisible = showEmailForm || emailOnly;
   const google = useSocialAuth("google", { redirectTo });
   const chatGpt = useSocialAuth("chatgpt", { redirectTo });
@@ -185,7 +186,7 @@ function SignInPage() {
         <>
           <AuthMethodChooser
             googleLabel="Continue with Google"
-            disabled={!isHostedMode}
+            disabled={!googleLoginEnabled}
             google={google}
             chatGpt={chatGptEnabled ? chatGpt : undefined}
             onContinueWithEmail={() => {

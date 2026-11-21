@@ -4,6 +4,7 @@ import { z } from "zod";
 const signUpStatusSchema = z.object({
   firstAccount: z.boolean(),
   chatGptSignIn: z.boolean(),
+  googleLoginEnabled: z.boolean(),
 });
 
 // Whether this standalone installation still has no account, so the auth

@@ -303,10 +303,6 @@ function createAuth() {
     ],
     hooks: {
       before: createAuthMiddleware(async (ctx) => {
-        // Standalone closes registration (src/server/standalone/sign-up.ts).
-        if (standalone && ctx.path === "/sign-up/email")
-          return assertStandaloneSignUpOpen(ctx.headers, ctx.body);
-
         await assertChatGptSignInOffered(env, ctx);
 
         // Binds a new MCP API key to the organization the session is working
@@ -347,6 +343,9 @@ function createAuth() {
             message: "Select an organization before creating an API key.",
           });
         }
+        // The hook's return value overrides the API-key body; other paths
+        // return nothing, which the consistent-return rule reads as mixed.
+        // oxlint-disable-next-line typescript/consistent-return
         return { context: { body: { metadata: { organizationId } } } };
       }),
       after: createAuthMiddleware(async (ctx) => {
@@ -397,10 +396,18 @@ function createAuth() {
     databaseHooks: {
       user: {
         create: {
-          // Hosted only: keep cheap mass-signups off the free plan by rejecting
-          // throwaway-inbox domains before the user row is created. Self-hosted
-          // has no shared credit pool to protect, so it's left untouched.
           before: async (user, ctx) => {
+            // Standalone closes registration for every path, including a
+            // Google sign-up that would otherwise create a user without the
+            // email form's gate (src/server/standalone/sign-up.ts).
+            if (standalone) {
+              await assertStandaloneSignUpOpen(ctx?.request?.headers, {
+                email: user.email,
+              });
+            }
+            // Hosted only: keep cheap mass-signups off the free plan by
+            // rejecting throwaway-inbox domains before the user row is created.
+            // Self-hosted has no shared credit pool to protect.
             if (!isHostedAuthMode(env.AUTH_MODE)) {
               return { data: user };
             }
@@ -552,30 +559,29 @@ function getHostedSecret() {
 }
 
 function getSocialProviders() {
-  // Google social login is hosted-only. Self-hosted builds the auth instance
-  // for sessions and for the token-encryption secret that Search Console /
-  // Analytics grants use (googleOAuth.ts) — so it must NOT require the
-  // social-login config here, otherwise getAuth() construction would be coupled
-  // to Google creds rather than just BETTER_AUTH_SECRET.
-  if (!isHostedAuthMode(env.AUTH_MODE)) {
-    return {};
-  }
-
-  return {
-    google: getGoogleSocialProviderConfig(),
-  };
+  // Only modes with app accounts can sign someone in. Hosted always offers
+  // Google; password mode offers it when the deployment has a Google client,
+  // and stays email-only without one. The identity-from-outside modes build
+  // this instance only to mint/refresh Google data grants.
+  if (!usesBetterAuth(env.AUTH_MODE)) return {};
+  const google = getGoogleSocialProviderConfig();
+  return google ? { google } : {};
 }
 
 function getGoogleSocialProviderConfig() {
   const googleClientId = env.GOOGLE_CLIENT_ID?.trim();
   const googleClientSecret = env.GOOGLE_CLIENT_SECRET?.trim();
+  const hosted = isHostedAuthMode(env.AUTH_MODE);
 
   if (!googleClientId) {
-    throw new Error("GOOGLE_CLIENT_ID is required in hosted mode");
+    if (hosted) throw new Error("GOOGLE_CLIENT_ID is required in hosted mode");
+    return null;
   }
 
   if (!googleClientSecret) {
-    throw new Error("GOOGLE_CLIENT_SECRET is required in hosted mode");
+    if (hosted)
+      throw new Error("GOOGLE_CLIENT_SECRET is required in hosted mode");
+    return null;
   }
 
   return {
