@@ -61,7 +61,12 @@ minimumReleaseAgeExclude:
   # matching @distilled.cloud/*@0.28.2 published 2026-07-08 — 2 days shy of
   # the window. Exact-pinned in package.json.
   - "alchemy"
+  - "@alchemy.run/*"
   - "@distilled.cloud/*"
+  - "effect@4.2.0"
+  - "@effect/platform-node@4.2.0"
+  - "@effect/platform-node-shared@4.2.0"
+  - "@effect/sql-d1@4.2.0"
 
 # Security floors for transitive dependencies with published advisories.
 # Overrides outside a parent's declared range are scoped and noted below. Ranges are
