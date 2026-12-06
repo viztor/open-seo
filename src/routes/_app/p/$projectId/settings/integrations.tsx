@@ -39,7 +39,7 @@ function ProjectIntegrationsRoute() {
         </section>
       </div>
 
-      <section id="bing-webmaster" className="scroll-mt-6">
+      <section id="bing-webmaster" className="o-ws-anchor">
         <BingConnectionCard projectId={projectId} />
       </section>
 

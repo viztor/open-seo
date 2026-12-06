@@ -1,5 +1,4 @@
-import { Button } from "@/client/components/ui/button";
-import { Input } from "@/client/components/ui/input";
+import { Btn } from "@/client/components/optic";
 import { BING_WEBMASTER_API_KEY_DOCS_URL } from "@/shared/bing";
 
 /** Paste-a-key form, shared by the empty state and the picker's add-account
@@ -23,31 +22,31 @@ export function BingApiKeyForm({
 }) {
   return (
     <div className="space-y-3">
-      <p className="text-sm text-muted-foreground">
-        Paste a Bing Webmaster Tools API key. Generate one in{" "}
+      <p className="text-[13px] leading-relaxed text-[var(--o-ink-2)]">
+        Paste a Bing Webmaster Tools API key from{" "}
         <a
           href={BING_WEBMASTER_API_KEY_DOCS_URL}
           target="_blank"
           rel="noreferrer"
-          className="underline underline-offset-2"
+          className="underline underline-offset-2 hover:text-[var(--o-ink)]"
         >
           Settings → API Access
-        </a>
-        . Each Bing account has its own key; add as many as you need. Use the
-        account-level API key — not a per-site IndexNow key. The key is stored
-        encrypted and never shown again.
+        </a>{" "}
+        (the account-level key, not a per-site IndexNow key). Stored encrypted
+        and never shown again.
       </p>
       <div className="flex flex-wrap items-end gap-2">
-        <div className="min-w-56 flex-1">
+        <div className="min-w-52 flex-1">
           <label
             htmlFor="bing-api-key"
-            className="mb-1.5 block text-sm font-medium"
+            className="mb-1.5 block text-xs font-medium text-[var(--o-ink-2)]"
           >
             API key
           </label>
-          <Input
+          <input
             id="bing-api-key"
             type="password"
+            className="o-input w-full"
             autoComplete="off"
             spellCheck={false}
             value={apiKey}
@@ -55,17 +54,19 @@ export function BingApiKeyForm({
             placeholder="Bing Webmaster API key"
           />
         </div>
-        <Button
+        <Btn
+          variant="primary"
+          size="sm"
           onClick={onSave}
           disabled={busy || apiKey.trim().length === 0}
           pending={saving}
         >
           Add account
-        </Button>
+        </Btn>
         {showCancel ? (
-          <Button variant="ghost" onClick={onCancel} disabled={busy}>
+          <Btn variant="quiet" size="sm" onClick={onCancel} disabled={busy}>
             Cancel
-          </Button>
+          </Btn>
         ) : null}
       </div>
     </div>

@@ -16,6 +16,22 @@ import {
   PanelLink,
   Stat,
 } from "./parts";
+import { Legend, TrendLines } from "./TrendLines";
+
+const SERIES = [
+  {
+    key: "clicks",
+    label: "Clicks",
+    color: "var(--o-dash-c1)",
+    format: formatCount,
+  },
+  {
+    key: "impressions",
+    label: "Impressions",
+    color: "var(--o-dash-c2)",
+    format: formatCount,
+  },
+];
 
 export function BingCard({
   projectId,
@@ -36,13 +52,14 @@ export function BingCard({
   // connection card sells and runs the whole flow itself.
   if (!connected || (summaryData && !summaryData.connected)) {
     return (
-      <div id="connect-bing">
-        <BingConnectionCard projectId={projectId} />
+      <div id="connect-bing" className="o-dash-connect">
+        <BingConnectionCard projectId={projectId} prominent />
       </div>
     );
   }
 
   const total = summaryData?.connected ? summaryData.summary : null;
+  const trend = summaryData?.connected ? summaryData.trend : [];
   const days =
     summaryData?.connected && summaryData.coverage.days > 0
       ? summaryData.coverage.days
@@ -51,7 +68,7 @@ export function BingCard({
   return (
     <DashPanel
       id="bing"
-      title="Bing performance"
+      title="Bing Search"
       icon={<BingWebmasterLogo className="size-4" />}
       meta={
         <MetaParts
@@ -67,7 +84,7 @@ export function BingCard({
           params={{ projectId }}
           search={{ source: "bing" }}
         >
-          View Bing insights
+          Bing insights
         </PanelLink>
       }
     >
@@ -89,6 +106,7 @@ export function BingCard({
               </div>
             ))}
           </div>
+          <div className="o-dash-ghost-chart o-short" />
         </div>
       ) : !total ? (
         <div className="o-dash-body">
@@ -112,6 +130,20 @@ export function BingCard({
               }
             />
           </dl>
+          {trend.length >= 2 ? (
+            <>
+              <TrendLines
+                series={SERIES}
+                data={trend.map((point) => ({
+                  date: point.date,
+                  clicks: point.clicks,
+                  impressions: point.impressions,
+                }))}
+                label="Bing daily clicks and impressions"
+              />
+              <Legend series={SERIES} />
+            </>
+          ) : null}
         </div>
       )}
     </DashPanel>

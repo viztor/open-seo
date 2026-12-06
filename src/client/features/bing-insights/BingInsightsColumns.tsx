@@ -1,22 +1,16 @@
-import { createColumnHelper } from "@tanstack/react-table";
-import { SortableHeader } from "@/client/components/table/SortableHeader";
+import { ArrowSquareOutIcon } from "@phosphor-icons/react";
+import type { GridColumn } from "@/client/components/optic";
 import { safeHttpUrl } from "@/shared/safe-url";
 import {
   formatCount,
   formatCtr,
   formatPosition,
+  pagePath,
 } from "@/client/features/search-performance/SearchPerformanceColumns";
 import type {
   BingGroupBy,
   BingPerformanceRow,
 } from "@/server/features/bing/bingPerformance";
-
-const rightAligned = {
-  headerClassName: "text-right",
-  cellClassName: "text-right tabular-nums",
-} as const;
-
-const helper = createColumnHelper<BingPerformanceRow>();
 
 function keyLabel(groupBy: BingGroupBy): string {
   if (groupBy === "date") return "Date";
@@ -24,70 +18,82 @@ function keyLabel(groupBy: BingGroupBy): string {
   return "Query";
 }
 
-export function buildBingColumns(groupBy: BingGroupBy) {
+function PageKey({ url }: { url: string }) {
+  const href = safeHttpUrl(url);
+  return (
+    <span className="sp-key-line">
+      <span className="sp-key" title={url}>
+        {pagePath(url)}
+      </span>
+      {href ? (
+        <a
+          className="sp-out"
+          href={href}
+          target="_blank"
+          rel="noreferrer"
+          aria-label={`Open ${url}`}
+          title="Open the page"
+          tabIndex={-1}
+          onClick={(event) => event.stopPropagation()}
+        >
+          <ArrowSquareOutIcon aria-hidden />
+        </a>
+      ) : null}
+    </span>
+  );
+}
+
+export function buildBingColumns(
+  groupBy: BingGroupBy,
+): GridColumn<BingPerformanceRow>[] {
   const isPage = groupBy === "page";
   return [
-    helper.accessor("key", {
-      header: ({ column }) => (
-        <SortableHeader
-          column={column}
-          label={keyLabel(groupBy)}
-          align="left"
-        />
-      ),
-      cell: ({ getValue }) => {
-        const value = getValue();
-        if (isPage) {
-          const safeHref = safeHttpUrl(value);
-          return (
-            <a
-              href={safeHref ?? undefined}
-              target="_blank"
-              rel="noreferrer"
-              className="block max-w-xl truncate text-primary underline-offset-4 hover:underline"
-              title={value}
-            >
-              {value}
-            </a>
-          );
-        }
-        return (
-          <span className="block max-w-xl truncate font-medium" title={value}>
-            {value}
+    {
+      id: "key",
+      header: keyLabel(groupBy),
+      width: "minmax(180px, 1fr)",
+      sortable: true,
+      cell: (row) =>
+        isPage ? (
+          <PageKey url={row.key} />
+        ) : (
+          <span className="sp-key" title={row.key}>
+            {row.key}
           </span>
-        );
-      },
-    }),
-    helper.accessor("clicks", {
-      header: ({ column }) => (
-        <SortableHeader column={column} label="Clicks" align="right" />
-      ),
-      cell: ({ getValue }) => formatCount(getValue()),
-      meta: rightAligned,
-    }),
-    helper.accessor("impressions", {
-      header: ({ column }) => (
-        <SortableHeader column={column} label="Impressions" align="right" />
-      ),
-      cell: ({ getValue }) => formatCount(getValue()),
-      meta: rightAligned,
-    }),
-    helper.accessor("ctr", {
-      header: ({ column }) => (
-        <SortableHeader column={column} label="CTR" align="right" />
-      ),
-      cell: ({ getValue }) => formatCtr(getValue()),
-      meta: rightAligned,
-    }),
-    helper.accessor("position", {
-      header: ({ column }) => (
-        <SortableHeader column={column} label="Position" align="right" />
-      ),
-      cell: ({ getValue }) => {
-        const value = getValue();
-        return value === undefined ? "—" : formatPosition(value);
-      },
-      meta: rightAligned,
-    }),
+        ),
+    },
+    {
+      id: "clicks",
+      header: "Clicks",
+      width: "100px",
+      align: "end",
+      sortable: true,
+      cell: (row) => formatCount(row.clicks),
+    },
+    {
+      id: "impressions",
+      header: "Impressions",
+      width: "116px",
+      align: "end",
+      sortable: true,
+      cell: (row) => formatCount(row.impressions),
+    },
+    {
+      id: "ctr",
+      header: "CTR",
+      width: "88px",
+      align: "end",
+      sortable: true,
+      cell: (row) => formatCtr(row.ctr),
+    },
+    {
+      id: "position",
+      header: "Position",
+      width: "96px",
+      align: "end",
+      sortable: true,
+      cell: (row) =>
+        row.position === undefined ? "—" : formatPosition(row.position),
+    },
   ];
 }

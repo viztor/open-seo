@@ -1,4 +1,4 @@
-import { Button } from "@/client/components/ui/button";
+import { Btn } from "@/client/components/optic";
 import { BingWebmasterLogo } from "@/client/features/integrations/BingWebmasterLogo";
 import { BingApiKeyForm } from "@/client/features/integrations/BingApiKeyForm";
 
@@ -7,6 +7,8 @@ import { BingApiKeyForm } from "@/client/features/integrations/BingApiKeyForm";
  *  verified with Bing before it is stored. */
 export function BingConnectOptions({
   bingOAuthConfigured,
+  pitch,
+  start,
   adding,
   busy,
   linking,
@@ -19,6 +21,8 @@ export function BingConnectOptions({
   onCancelKey,
 }: {
   bingOAuthConfigured: boolean;
+  pitch?: string;
+  start?: boolean;
   adding: boolean;
   busy: boolean;
   linking: boolean;
@@ -31,36 +35,64 @@ export function BingConnectOptions({
   onCancelKey: () => void;
 }) {
   return (
-    <div className="space-y-4">
-      {bingOAuthConfigured ? (
-        <Button
-          onClick={onConnect}
-          disabled={busy || linking}
-          pending={linking}
+    <div className="space-y-3">
+      {pitch ? (
+        <p
+          className={
+            start
+              ? "o-ws-gcard-pitch"
+              : "text-[13px] font-medium text-[var(--o-ink)]"
+          }
         >
-          <BingWebmasterLogo className="size-4" />
-          Connect with Bing
-        </Button>
+          {pitch}
+        </p>
       ) : null}
       {bingOAuthConfigured && !adding ? (
-        <button
-          type="button"
-          disabled={busy}
-          onClick={onUseKey}
-          className="block text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline disabled:opacity-50"
+        <div
+          className={
+            start
+              ? "flex flex-wrap items-center justify-center gap-2"
+              : "o-ws-gcard-actions"
+          }
         >
-          Or add an API key instead
-        </button>
+          <Btn
+            variant="primary"
+            size="sm"
+            onClick={onConnect}
+            disabled={busy || linking}
+            pending={linking}
+            icon={<BingWebmasterLogo className="size-4" />}
+          >
+            Connect with Bing
+          </Btn>
+          <Btn variant="quiet" size="sm" disabled={busy} onClick={onUseKey}>
+            Use an API key instead
+          </Btn>
+        </div>
       ) : (
-        <BingApiKeyForm
-          apiKey={apiKey}
-          onApiKeyChange={onApiKeyChange}
-          onSave={onSaveKey}
-          saving={savingKey}
-          busy={busy}
-          showCancel={bingOAuthConfigured}
-          onCancel={onCancelKey}
-        />
+        <div className="space-y-3 text-left">
+          {bingOAuthConfigured ? (
+            <Btn
+              variant="secondary"
+              size="sm"
+              onClick={onConnect}
+              disabled={busy || linking}
+              pending={linking}
+              icon={<BingWebmasterLogo className="size-4" />}
+            >
+              Connect with Bing
+            </Btn>
+          ) : null}
+          <BingApiKeyForm
+            apiKey={apiKey}
+            onApiKeyChange={onApiKeyChange}
+            onSave={onSaveKey}
+            saving={savingKey}
+            busy={busy}
+            showCancel={bingOAuthConfigured}
+            onCancel={onCancelKey}
+          />
+        </div>
       )}
     </div>
   );

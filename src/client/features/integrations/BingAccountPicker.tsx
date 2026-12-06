@@ -1,6 +1,5 @@
-import { Button } from "@/client/components/ui/button";
-import { Spinner } from "@/client/components/optic";
-import { QueryError } from "@/client/components/QueryState";
+import { ArrowClockwiseIcon, PlusIcon } from "@phosphor-icons/react";
+import { Btn, Spinner } from "@/client/components/optic";
 import {
   Combobox,
   ComboboxCollection,
@@ -12,7 +11,6 @@ import {
   ComboboxLabel,
   ComboboxList,
 } from "@/client/components/ui/combobox";
-import { PlusIcon } from "@phosphor-icons/react";
 import type { listBingSites } from "@/serverFunctions/bing";
 
 type BingAccount = Awaited<
@@ -25,7 +23,6 @@ export type BingPickerSelection = {
   siteUrl: string;
 };
 
-/** One selectable site, flattened across accounts for the combobox. */
 type SiteItem = {
   credentialId: string | null;
   siteUrl: string;
@@ -33,7 +30,6 @@ type SiteItem = {
   selectable: boolean;
 };
 
-/** One account's sites, the combobox's grouping unit. */
 type SiteGroup = {
   key: string;
   label: string;
@@ -41,7 +37,6 @@ type SiteGroup = {
   items: SiteItem[];
 };
 
-/** Null marks the delegated OAuth grant, which Bing never names. */
 function bingAccountLabel(keyLast4: string | null): string {
   return keyLast4 ? `Bing account · ${keyLast4}` : "Bing account · OAuth";
 }
@@ -58,14 +53,10 @@ function matchesSite(item: SiteItem, query: string): boolean {
   return item.name.toLowerCase().includes(needle);
 }
 
-/** Compare by identity, not reference: a refetch can hand back a fresh item
- *  object for the same site, which `Object.is` would read as a change. */
 function sameSite(a: SiteItem, b: SiteItem): boolean {
   return a.credentialId === b.credentialId && a.siteUrl === b.siteUrl;
 }
 
-/** The Bing account/site picker: a searchable, account-grouped site list plus
- *  add/remove. Mirrors the Google property picker so the two read the same. */
 export function BingAccountPicker({
   accounts,
   loading,
@@ -89,7 +80,6 @@ export function BingAccountPicker({
   saving: boolean;
   onAddAccount: () => void;
   onRemoveAccount: (credentialId: string | null) => void;
-  /** Shown only when a project is already connected (change flow). */
   onCancel?: () => void;
 }) {
   const groups: SiteGroup[] = accounts
@@ -105,8 +95,6 @@ export function BingAccountPicker({
           site.selectable && !account.requiresReconnect && !account.unavailable,
       })),
     }))
-    // An account with nothing loadable still belongs in the account list below,
-    // but an empty group would render a bare label in the dropdown.
     .filter((group) => group.items.length > 0);
   const items = groups.flatMap((group) => group.items);
   const selected =
@@ -119,13 +107,30 @@ export function BingAccountPicker({
   return (
     <div className="space-y-4">
       <div>
-        <p className="mb-2 text-sm font-medium">Choose property</p>
+        <p className="mb-2 text-xs font-medium text-[var(--o-ink-2)]">
+          Choose property
+        </p>
         {loading ? (
-          <div className="py-2">
+          <div className="flex items-center gap-2 py-2 text-[13px] text-[var(--o-ink-2)]">
             <Spinner size="sm" label="Loading properties…" />
+            <span>Loading properties…</span>
           </div>
         ) : isError ? (
-          <QueryError fallback="Couldn't load properties." onRetry={onRetry} />
+          <div className="o-ws-note o-ws-note-bad" role="alert">
+            <span className="o-ws-note-text">
+              Couldn&rsquo;t load properties.
+            </span>
+            <span className="o-ws-note-action">
+              <Btn
+                variant="quiet"
+                size="sm"
+                icon={<ArrowClockwiseIcon aria-hidden />}
+                onClick={onRetry}
+              >
+                Retry
+              </Btn>
+            </span>
+          </div>
         ) : (
           <Combobox
             items={groups}
@@ -182,16 +187,16 @@ export function BingAccountPicker({
         )}
       </div>
 
-      <div className="space-y-1">
-        <p className="text-xs font-medium text-muted-foreground">Accounts</p>
+      <div className="space-y-1.5">
+        <p className="text-xs font-medium text-[var(--o-ink-3)]">Accounts</p>
         {accounts.map((account) => {
           const oauth = account.credentialId === null;
           return (
             <div
               key={account.credentialId ?? "oauth"}
-              className="flex items-center justify-between gap-2 text-sm"
+              className="flex items-center justify-between gap-2 text-[13px]"
             >
-              <span className="min-w-0 truncate text-muted-foreground">
+              <span className="min-w-0 truncate text-[var(--o-ink-2)]">
                 {bingAccountLabel(account.keyLast4)}
                 {account.requiresReconnect
                   ? " · connection expired"
@@ -201,68 +206,63 @@ export function BingAccountPicker({
               </span>
               <span className="flex shrink-0 items-center gap-1">
                 {oauth && account.requiresReconnect ? (
-                  <Button
-                    variant="ghost"
-                    size="xs"
+                  <Btn
+                    variant="quiet"
+                    size="sm"
                     onClick={onAddAccount}
                     disabled={saving}
                   >
                     Reconnect
-                  </Button>
+                  </Btn>
                 ) : account.unavailable ? (
-                  <Button
-                    variant="ghost"
-                    size="xs"
+                  <Btn
+                    variant="quiet"
+                    size="sm"
                     onClick={onRetry}
                     disabled={saving}
                   >
                     Try again
-                  </Button>
+                  </Btn>
                 ) : null}
-                <Button
-                  variant="ghost"
-                  size="xs"
-                  className="text-destructive"
+                <Btn
+                  variant="quiet"
+                  size="sm"
+                  className="o-ws-quiet-danger"
                   disabled={saving}
                   onClick={() => onRemoveAccount(account.credentialId)}
                 >
                   {oauth ? "Disconnect" : "Remove"}
-                </Button>
+                </Btn>
               </span>
             </div>
           );
         })}
-        <Button
-          variant="ghost"
-          size="xs"
-          className="justify-start px-0"
+        <Btn
+          variant="quiet"
+          size="sm"
+          icon={<PlusIcon aria-hidden />}
           onClick={onAddAccount}
           disabled={saving}
         >
-          <PlusIcon className="size-4" />
           Add Bing account
-        </Button>
+        </Btn>
       </div>
 
-      <div className="flex flex-wrap items-center gap-1">
-        <Button
+      <div className="o-ws-gcard-actions">
+        {onCancel ? (
+          <Btn variant="quiet" size="sm" disabled={saving} onClick={onCancel}>
+            Cancel
+          </Btn>
+        ) : null}
+        <Btn
+          variant="primary"
           size="sm"
           onClick={onSave}
           disabled={saving || !selected?.selectable}
           pending={saving}
         >
           Save property
-        </Button>
-        {onCancel ? (
-          <Button
-            variant="ghost"
-            size="sm"
-            disabled={saving}
-            onClick={onCancel}
-          >
-            Cancel
-          </Button>
-        ) : null}
+        </Btn>
       </div>
     </div>
   );

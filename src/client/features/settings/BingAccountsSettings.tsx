@@ -1,12 +1,7 @@
 import * as React from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { ConfirmAction } from "@/client/components/optic";
-import { QueryError } from "@/client/components/QueryState";
-import { Section } from "./optic/layout";
-import { Button } from "@/client/components/ui/button";
-import { Input } from "@/client/components/ui/input";
-import { Skeleton } from "@/client/components/ui/skeleton";
+import { Btn, ConfirmAction } from "@/client/components/optic";
 import { BingLinkErrorAlert } from "@/client/features/integrations/BingLinkErrorAlert";
 import { BingWebmasterLogo } from "@/client/features/integrations/BingWebmasterLogo";
 import { startBingLinkFlow } from "@/client/features/integrations/bingLink";
@@ -23,6 +18,7 @@ import {
   removeBingOAuthGrant,
   saveBingApiKey,
 } from "@/serverFunctions/bing";
+import { GhostRows, LoadError, Row, Section } from "./optic/layout";
 
 const accountsKey = ["bingAccounts"];
 
@@ -34,8 +30,6 @@ const accountsKey = ["bingAccounts"];
 export function BingAccountsSettings() {
   const queryClient = useQueryClient();
   const [apiKey, setApiKey] = React.useState("");
-  // The key form is hidden by default when OAuth is available; a key is only
-  // revealed once the user opts in, and is verified with Bing before saving.
   const [showKeyForm, setShowKeyForm] = React.useState(false);
   const [removing, setRemoving] = React.useState<{
     credentialId: string | null;
@@ -57,8 +51,6 @@ export function BingAccountsSettings() {
   const showKey = showKeyForm || !bingOAuthConfigured;
   const invalidate = () => {
     void queryClient.invalidateQueries({ queryKey: accountsKey });
-    // Removing an account cascades its project mappings, and every project
-    // surface that read through it is stale.
     for (const queryKey of [
       ["bingConnection"],
       ["bingSites"],
@@ -105,178 +97,123 @@ export function BingAccountsSettings() {
     <Section
       title="Bing Webmaster Tools"
       description="Your own Bing accounts — delegated OAuth or API keys. Projects connect to a verified property on one of them."
-    >
-      <div className="space-y-3">
-        <BingLinkErrorAlert />
-
-        {bingOAuthConfigured && !hasOAuthGrant && !accountsQuery.isPending ? (
-          <div>
-            <Button
-              onClick={() => void startBingLinkFlow(window.location.href)}
-              disabled={linking || removeMutation.isPending}
-              pending={linking}
-            >
-              <BingWebmasterLogo className="size-4" />
-              Connect with Bing
-            </Button>
-          </div>
-        ) : null}
-
-        {accountsQuery.isPending ? (
-          <div
-            className="space-y-2"
-            role="status"
-            aria-label="Loading accounts"
+      actions={
+        bingOAuthConfigured && !hasOAuthGrant && !accountsQuery.isPending ? (
+          <Btn
+            variant="primary"
+            size="sm"
+            onClick={() => void startBingLinkFlow(window.location.href)}
+            disabled={linking || removeMutation.isPending}
+            pending={linking}
+            icon={<BingWebmasterLogo className="size-4" />}
           >
-            <Skeleton className="h-9 w-full" />
-            <Skeleton className="h-9 w-full" />
-          </div>
-        ) : accountsQuery.isError ? (
-          <QueryError
-            error={accountsQuery.error}
-            fallback="Couldn't load your Bing accounts."
-            onRetry={() => void accountsQuery.refetch()}
-            isRetrying={accountsQuery.isFetching}
-          />
-        ) : (
-          <ul className="divide-y divide-border rounded-lg border border-border">
-            {hasOAuthGrant ? (
-              <li className="flex items-center justify-between gap-3 px-4 py-2.5">
-                <span className="flex min-w-0 items-center gap-2.5">
-                  <BingWebmasterLogo className="size-5 shrink-0" />
-                  <span className="min-w-0">
-                    <span className="block truncate text-sm font-medium">
-                      Bing account · OAuth
-                    </span>
-                    <span
-                      className={
-                        oauthRequiresReconnect
-                          ? "block text-xs text-destructive"
-                          : "block text-xs text-muted-foreground"
-                      }
-                    >
-                      {oauthRequiresReconnect
-                        ? "Access revoked — reconnect to continue"
-                        : oauthUnavailable
-                          ? "Couldn't reach Bing"
-                          : "Connected with Bing"}
-                    </span>
-                  </span>
+            Connect with Bing
+          </Btn>
+        ) : undefined
+      }
+    >
+      <BingLinkErrorAlert />
+
+      {accountsQuery.isPending ? (
+        <GhostRows rows={2} label="Loading Bing accounts" />
+      ) : accountsQuery.isError ? (
+        <LoadError
+          error={accountsQuery.error}
+          fallback="Couldn't load your Bing accounts."
+          onRetry={() => void accountsQuery.refetch()}
+          retrying={accountsQuery.isFetching}
+        />
+      ) : (
+        <>
+          {hasOAuthGrant ? (
+            <Row
+              label={
+                <span className="inline-flex items-center gap-2">
+                  <BingWebmasterLogo className="size-4 shrink-0" />
+                  Bing account · OAuth
                 </span>
-                <Button
-                  variant="ghost"
+              }
+              description={
+                oauthRequiresReconnect
+                  ? "Access revoked — reconnect to continue"
+                  : oauthUnavailable
+                    ? "Couldn't reach Bing"
+                    : "Connected with Bing"
+              }
+            >
+              <Btn
+                variant="quiet"
+                size="sm"
+                className="o-ws-quiet-danger"
+                disabled={removeMutation.isPending}
+                onClick={() =>
+                  setRemoving({
+                    credentialId: null,
+                    label: "Bing account · OAuth",
+                    oauth: true,
+                  })
+                }
+              >
+                Disconnect
+              </Btn>
+            </Row>
+          ) : null}
+
+          {accounts.map((account) => {
+            const label = `Bing account · ${account.keyLast4}`;
+            return (
+              <Row
+                key={account.credentialId}
+                label={
+                  <span className="inline-flex items-center gap-2">
+                    <BingWebmasterLogo className="size-4 shrink-0" />
+                    {label}
+                  </span>
+                }
+                description={
+                  account.requiresReconnect
+                    ? "Key rejected — remove it and add a new one"
+                    : account.unavailable
+                      ? "Couldn't load properties from Bing"
+                      : `${account.verifiedSiteCount} verified propert${account.verifiedSiteCount === 1 ? "y" : "ies"}`
+                }
+              >
+                <Btn
+                  variant="quiet"
                   size="sm"
-                  className="shrink-0 text-destructive"
+                  className="o-ws-quiet-danger"
                   disabled={removeMutation.isPending}
                   onClick={() =>
                     setRemoving({
-                      credentialId: null,
-                      label: "Bing account · OAuth",
-                      oauth: true,
+                      credentialId: account.credentialId,
+                      label,
+                      oauth: false,
                     })
                   }
                 >
-                  Disconnect
-                </Button>
-              </li>
-            ) : null}
-            {accounts.length === 0 && !hasOAuthGrant ? (
-              <li className="px-4 py-3 text-sm text-muted-foreground">
-                No Bing accounts connected yet.
-              </li>
-            ) : (
-              accounts.map((account) => {
-                const label = `Bing account · ${account.keyLast4}`;
-                return (
-                  <li
-                    key={account.credentialId}
-                    className="flex items-center justify-between gap-3 px-4 py-2.5"
-                  >
-                    <span className="flex min-w-0 items-center gap-2.5">
-                      <BingWebmasterLogo className="size-5 shrink-0" />
-                      <span className="min-w-0">
-                        <span className="block truncate text-sm font-medium">
-                          {label}
-                        </span>
-                        <span
-                          className={
-                            account.requiresReconnect
-                              ? "block text-xs text-destructive"
-                              : "block text-xs text-muted-foreground"
-                          }
-                        >
-                          {account.requiresReconnect
-                            ? "Key rejected — remove it and add a new one"
-                            : account.unavailable
-                              ? "Couldn't load properties from Bing"
-                              : `${account.verifiedSiteCount} verified propert${account.verifiedSiteCount === 1 ? "y" : "ies"}`}
-                        </span>
-                      </span>
-                    </span>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="shrink-0 text-destructive"
-                      disabled={removeMutation.isPending}
-                      onClick={() =>
-                        setRemoving({
-                          credentialId: account.credentialId,
-                          label,
-                          oauth: false,
-                        })
-                      }
-                    >
-                      Remove
-                    </Button>
-                  </li>
-                );
-              })
-            )}
-          </ul>
-        )}
+                  Remove
+                </Btn>
+              </Row>
+            );
+          })}
 
-        {showKey ? (
-          <div className="space-y-3">
-            <div className="flex flex-wrap items-end gap-2">
-              <div className="min-w-56 flex-1">
-                <label
-                  htmlFor="settings-bing-api-key"
-                  className="mb-1.5 block text-sm font-medium"
-                >
-                  API key
-                </label>
-                <Input
-                  id="settings-bing-api-key"
-                  type="password"
-                  autoComplete="off"
-                  spellCheck={false}
-                  value={apiKey}
-                  onChange={(event) => setApiKey(event.target.value)}
-                  placeholder="Bing Webmaster API key"
-                />
-              </div>
-              <Button
-                onClick={() => saveMutation.mutate()}
-                disabled={saveMutation.isPending || apiKey.trim().length === 0}
-                pending={saveMutation.isPending}
-              >
-                Add account
-              </Button>
-              {bingOAuthConfigured ? (
-                <Button
-                  variant="ghost"
-                  onClick={() => {
-                    setShowKeyForm(false);
-                    setApiKey("");
-                  }}
-                  disabled={saveMutation.isPending}
-                >
-                  Cancel
-                </Button>
-              ) : null}
-            </div>
-            <p className="text-xs text-muted-foreground">
-              Generate a key in{" "}
+          {accounts.length === 0 && !hasOAuthGrant ? (
+            <Row
+              label="Connected accounts"
+              description="No Bing accounts connected yet."
+            />
+          ) : null}
+        </>
+      )}
+
+      {showKey ? (
+        <Row
+          label="API key"
+          htmlFor="settings-bing-api-key"
+          field
+          description={
+            <>
+              Generate in{" "}
               <a
                 href={BING_WEBMASTER_API_KEY_DOCS_URL}
                 target="_blank"
@@ -285,43 +222,77 @@ export function BingAccountsSettings() {
               >
                 Settings → API Access
               </a>{" "}
-              (the account-level key, not a per-site IndexNow key). The key is
-              verified with Bing before it is added, stored encrypted, and never
-              shown again.
-            </p>
+              (account-level key, stored encrypted).
+            </>
+          }
+          error={saveErrorMessage ?? undefined}
+        >
+          <div className="flex flex-wrap items-center gap-2">
+            <input
+              id="settings-bing-api-key"
+              type="password"
+              className="o-input min-w-48 flex-1"
+              autoComplete="off"
+              spellCheck={false}
+              value={apiKey}
+              onChange={(event) => setApiKey(event.target.value)}
+              placeholder="Bing Webmaster API key"
+            />
+            <Btn
+              variant="primary"
+              size="sm"
+              onClick={() => saveMutation.mutate()}
+              disabled={saveMutation.isPending || apiKey.trim().length === 0}
+              pending={saveMutation.isPending}
+            >
+              Add
+            </Btn>
+            {bingOAuthConfigured ? (
+              <Btn
+                variant="quiet"
+                size="sm"
+                onClick={() => {
+                  setShowKeyForm(false);
+                  setApiKey("");
+                }}
+                disabled={saveMutation.isPending}
+              >
+                Cancel
+              </Btn>
+            ) : null}
           </div>
-        ) : (
-          <button
-            type="button"
+        </Row>
+      ) : (
+        <Row
+          label="API key"
+          description="Prefer a per-account key over OAuth? Add one here."
+        >
+          <Btn
+            variant="secondary"
+            size="sm"
             onClick={() => setShowKeyForm(true)}
-            className="block text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
           >
-            Or add an API key instead
-          </button>
-        )}
-        {saveErrorMessage ? (
-          <p role="alert" className="text-sm text-destructive">
-            {saveErrorMessage}
-          </p>
-        ) : null}
+            Add API key
+          </Btn>
+        </Row>
+      )}
 
-        {removing ? (
-          <ConfirmAction
-            title={
-              removing.oauth ? "Disconnect Bing?" : `Remove ${removing.label}?`
-            }
-            confirmLabel={removing.oauth ? "Disconnect" : "Remove account"}
-            tone="danger"
-            pending={removeMutation.isPending}
-            onClose={() => setRemoving(null)}
-            onConfirm={() => removeMutation.mutate(removing.credentialId)}
-          >
-            {removing.oauth
-              ? "Bing access is revoked and the account is disconnected from every project that used it. Any of those projects will need a new site selected."
-              : "The key is deleted and the account is disconnected from every project that used it. Any of those projects will need a new property selected."}
-          </ConfirmAction>
-        ) : null}
-      </div>
+      {removing ? (
+        <ConfirmAction
+          title={
+            removing.oauth ? "Disconnect Bing?" : `Remove ${removing.label}?`
+          }
+          confirmLabel={removing.oauth ? "Disconnect" : "Remove account"}
+          tone="danger"
+          pending={removeMutation.isPending}
+          onClose={() => setRemoving(null)}
+          onConfirm={() => removeMutation.mutate(removing.credentialId)}
+        >
+          {removing.oauth
+            ? "Bing access is revoked and the account is disconnected from every project that used it. Any of those projects will need a new site selected."
+            : "The key is deleted and the account is disconnected from every project that used it. Any of those projects will need a new property selected."}
+        </ConfirmAction>
+      ) : null}
     </Section>
   );
 }

@@ -1,12 +1,6 @@
 import * as React from "react";
-import { XIcon } from "@phosphor-icons/react";
-import {
-  Alert,
-  AlertAction,
-  AlertDescription,
-  AlertTitle,
-} from "@/client/components/ui/alert";
-import { Button } from "@/client/components/ui/button";
+import { WarningIcon, XIcon } from "@phosphor-icons/react";
+import { Btn } from "@/client/components/optic";
 import {
   clearBingLinkError,
   getBingLinkError,
@@ -36,7 +30,7 @@ function linkErrorCopy(code: string): { title: string; description: string } {
  * Connect button that retries it. Persists until dismissed or the user
  * navigates.
  */
-export function BingLinkErrorAlert({ className }: { className?: string }) {
+export function BingLinkErrorAlert() {
   const [error] = React.useState(() => getBingLinkError());
   const [dismissed, setDismissed] = React.useState(false);
 
@@ -48,22 +42,24 @@ export function BingLinkErrorAlert({ className }: { className?: string }) {
   const copy = linkErrorCopy(error.code);
 
   return (
-    <Alert variant="destructive" className={className}>
-      <AlertTitle>{copy.title}</AlertTitle>
-      <AlertDescription>{copy.description}</AlertDescription>
-      <AlertAction>
-        <Button
-          variant="ghost"
-          size="icon-xs"
-          aria-label="Dismiss"
-          onClick={() => {
-            setDismissed(true);
-            clearBingLinkError();
-          }}
-        >
-          <XIcon />
-        </Button>
-      </AlertAction>
-    </Alert>
+    <div className="o-ws-note o-ws-note-bad" role="alert">
+      <WarningIcon aria-hidden />
+      <div className="o-ws-note-text">
+        <p className="font-medium">{copy.title}</p>
+        <p>{copy.description}</p>
+      </div>
+      <Btn
+        variant="quiet"
+        size="sm"
+        className="o-icon-btn -my-1 flex-none"
+        aria-label="Dismiss"
+        onClick={() => {
+          setDismissed(true);
+          clearBingLinkError();
+        }}
+      >
+        <XIcon aria-hidden />
+      </Btn>
+    </div>
   );
 }
