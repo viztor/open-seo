@@ -43,6 +43,9 @@ dist/
 
 # Alchemy local state + bundle artifacts (SaaS deploys)
 .alchemy/
+.alchemy-migrations/
+# Generated flat copy of drizzle/sqlite for Alchemy (scripts/sync-d1-migrations.mjs)
+drizzle/sqlite-deploy/
 
 # built by `pnpm build:report-widgets` (predev/build)
 /src/public/report-widgets/

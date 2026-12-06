@@ -48,5 +48,18 @@ export default defineConfig((ctx) => {
     // Due rank checks, AI visibility runs and the stale-audit reconcile.
     crons: ["*/5 * * * *"],
   });
-  return { worker: withOpenSeoRuntime(worker, worker.name) };
+  const appWorker = withOpenSeoRuntime(worker, worker.name);
+  return {
+    worker: {
+      ...appWorker,
+      // @every-app/sdk 0.4.1 types QueueConsumerTrigger.maxConcurrency as
+      // `number | null`; @cloudflare/config 1.0.0-rc.0 types it as
+      // `number | undefined`, so the SDK's trigger union does not fit the
+      // config's. This manifest adds only cron triggers, so the mismatched
+      // member never occurs at runtime and the cast changes no values.
+      // Drop it when the SDK adopts the rc config types.
+      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- see above
+      triggers: appWorker.triggers as unknown as never[],
+    },
+  };
 });

@@ -1,6 +1,6 @@
 /* eslint-disable max-lines -- the one production stack: every Worker, binding, var and secret is declared here */
 import * as Alchemy from "alchemy";
-import * as Cloudflare from "alchemy/Cloudflare";
+import * as Cloudflare from "@alchemy.run/cloudflare";
 import * as CfWorkers from "@distilled.cloud/cloudflare/workers";
 import * as ZeroTrust from "@distilled.cloud/cloudflare/zero-trust";
 import * as Config from "effect/Config";
@@ -94,10 +94,12 @@ const makeResources = (stage: string, usesD1: boolean) => {
       ? {
           DB: Cloudflare.D1.Database("DB", {
             name: prod ? PROD_NAMES.d1 : `open-seo-db-${stage}`,
-            // drizzle-generated SQL migrations; tracked in the same
-            // wrangler-compatible table prod already uses.
-            migrationsDir: "drizzle/sqlite",
-            migrationsTable: "d1_migrations",
+            // drizzle-generated SQL migrations. Alchemy tracks them in its
+            // own `__alchemy_migrations` table and adopts prod's existing
+            // wrangler-style table one-way on the first apply.
+            // Flat copy of drizzle/sqlite, synced by scripts/sync-d1-migrations.mjs:
+            // Alchemy refuses drizzle-kit 0.31's meta/_journal.json layout.
+            migrations: "drizzle/sqlite-deploy",
           }).pipe(keep),
         }
       : {}),
@@ -146,7 +148,7 @@ const hyperdriveBinding = (hyperdriveId: string) => ({
 });
 
 const optionalVar = (name: string) =>
-  Config.string(name).pipe(
+  Config.String(name).pipe(
     Config.withDefault(""),
     Config.map((value) => value.trim()),
   );
@@ -170,7 +172,7 @@ const readCustomDomain = (prod: boolean) =>
   });
 
 const optionalSecret = (name: string) =>
-  Config.redacted(name).pipe(
+  Config.Redacted(name).pipe(
     Config.withDefault(Redacted.make("")),
     Config.map((value) => Redacted.make(Redacted.value(value).trim())),
   );
@@ -360,8 +362,8 @@ const resolveWorkerLimits = (stage: string, selfHost: boolean) =>
     return {};
   });
 
-// Secrets/vars resolve from Config (`Config.redacted` → Cloudflare
-// `secret_text`, `Config.string` → plaintext var). Previews and self-host pass
+// Secrets/vars resolve from Config (`Config.Redacted` → Cloudflare
+// `secret_text`, `Config.String` → plaintext var). Previews and self-host pass
 // an `--env-file`, which the alchemy CLI loads into Config, NOT process.env;
 // the production workflow exports them as job/step env instead.
 const dataEnv = {
@@ -443,6 +445,7 @@ const requireDataForSeoCredentials = (prod: boolean) =>
         ),
       );
     }
+    return undefined;
   });
 
 export default Alchemy.Stack(
@@ -461,11 +464,11 @@ export default Alchemy.Stack(
     // app's own default in src/lib/auth-mode.ts), never public hosted signup.
     // New self-host deployments get AUTH_MODE=password from deploy/.env.selfhost.example;
     // hosted/local_noauth must be set explicitly.
-    const authMode = yield* Config.string("AUTH_MODE").pipe(
+    const authMode = yield* Config.String("AUTH_MODE").pipe(
       Config.withDefault("cloudflare_access"),
     );
     const databaseProvider = yield* optionalVar("DATABASE_PROVIDER");
-    const hyperdriveId = prod ? yield* Config.string("HYPERDRIVE_ID") : "";
+    const hyperdriveId = prod ? yield* Config.String("HYPERDRIVE_ID") : "";
     if (prod && (authMode !== "hosted" || databaseProvider !== "postgres")) {
       return yield* Effect.die(
         new Error(
@@ -552,7 +555,7 @@ export default Alchemy.Stack(
       name: `${workerName(stage)}-audit`,
       main: "./dist/open_seo_audit/index.js",
       bundle: false,
-      url: false,
+      workersDev: false,
       compatibility: {
         date: wrangler.compatibility_date,
         flags: wrangler.compatibility_flags,
@@ -609,7 +612,7 @@ export default Alchemy.Stack(
       name: workerName(stage),
       // Prod serves the real domains; the zone is inferred from the hostname.
       domain: prod
-        ? ["app.openseo.so", "www.app.openseo.so"]
+        ? { name: "app.openseo.so", aliases: ["www.app.openseo.so"] }
         : customDomain || undefined,
       // Prebuilt worker from `vite build` (@cloudflare/vite-plugin). The entry
       // exports the DO + WorkflowEntrypoint classes (re-exported by

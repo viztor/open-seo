@@ -71,38 +71,82 @@ if (managedAccess && !env.ACCESS_ALLOWED_EMAILS) {
   );
 }
 
-// An explicit API token bypasses login profiles entirely.
-if (!process.env.CLOUDFLARE_API_TOKEN) {
-  const profileName = process.env.ALCHEMY_PROFILE || "default";
-  let cloudflare;
+/**
+ * The active Cloudflare login from Alchemy's profile store. Alchemy 2.x keeps
+ * the account in ~/.alchemy/config.json and the provider credentials (with the
+ * granted scopes) in ~/.alchemy/profiles/<name>/cloudflare.json; older
+ * installs used a single profiles.json. Read both, newest first.
+ */
+function readAlchemyProfile(profileName) {
   try {
-    cloudflare = JSON.parse(
+    const config = JSON.parse(
+      readFileSync(path.join(homedir(), ".alchemy", "config.json"), "utf8"),
+    );
+    const account = config.profiles?.[profileName]?.cloudflare;
+    if (account) {
+      let scopes = account.scopes;
+      try {
+        const stored = JSON.parse(
+          readFileSync(
+            path.join(
+              homedir(),
+              ".alchemy",
+              "profiles",
+              profileName,
+              "cloudflare.json",
+            ),
+            "utf8",
+          ),
+        );
+        scopes = stored.values?.scopes ?? scopes;
+      } catch {
+        // config.json still names the account; scopes are only needed for the
+        // Access check.
+      }
+      return { method: account.method, scopes };
+    }
+  } catch {
+    // Fall through to the legacy store.
+  }
+  try {
+    return JSON.parse(
       readFileSync(path.join(homedir(), ".alchemy", "profiles.json"), "utf8"),
     ).profiles?.[profileName]?.Cloudflare;
   } catch {
-    cloudflare = undefined;
+    return undefined;
   }
+}
+
+// An explicit API token bypasses login profiles entirely.
+if (!process.env.CLOUDFLARE_API_TOKEN) {
+  const profileName = process.env.ALCHEMY_PROFILE || "default";
+  const cloudflare = readAlchemyProfile(profileName);
   if (!cloudflare) {
     fail(
       `No Cloudflare login found (alchemy profile "${profileName}") — run ${cmd("pnpm alchemy login deploy/alchemy/alchemy.run.ts")} first`,
       managedAccess
-        ? `(answer yes to "Customize OAuth scopes?" and enable ${em("access:write")}).`
+        ? `(answer yes to "Customize OAuth scopes?" and enable ${em("access.write")}).`
         : "(the default scopes are enough).",
     );
   }
+  // OAuth scopes are `access.write` in the current profile format and
+  // `access:write` in the older one; accept either.
+  const hasAccessWrite =
+    cloudflare.scopes?.includes("access.write") ||
+    cloudflare.scopes?.includes("access:write");
   if (
     managedAccess &&
     cloudflare.method === "oauth" &&
     Array.isArray(cloudflare.scopes) &&
-    !cloudflare.scopes.includes("access:write")
+    !hasAccessWrite
   ) {
     fail(
-      `Your Cloudflare login is missing the ${em("access:write")} scope, which the deploy needs`,
+      `Your Cloudflare login is missing the ${em("access.write")} scope, which the deploy needs`,
       "to provision the Cloudflare Access login gate. Log in again with the scope enabled:",
       "",
       `  ${cmd("pnpm alchemy login deploy/alchemy/alchemy.run.ts --configure")}`,
       "",
-      `When asked "Customize OAuth scopes?", answer yes, then select ${em("access:write")}`,
+      `When asked "Customize OAuth scopes?", answer yes, then select ${em("access.write")}`,
       "(space to toggle, enter to confirm — keep the preselected defaults).",
     );
   }
