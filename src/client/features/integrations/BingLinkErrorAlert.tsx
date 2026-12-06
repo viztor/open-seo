@@ -1,5 +1,5 @@
 import * as React from "react";
-import { X } from "lucide-react";
+import { XIcon } from "@phosphor-icons/react";
 import {
   Alert,
   AlertAction,
@@ -61,7 +61,7 @@ export function BingLinkErrorAlert({ className }: { className?: string }) {
             clearBingLinkError();
           }}
         >
-          <X />
+          <XIcon />
         </Button>
       </AlertAction>
     </Alert>

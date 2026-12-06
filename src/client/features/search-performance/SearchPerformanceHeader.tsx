@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowLeftRight } from "lucide-react";
-import { PageHeader } from "@/client/components/PageHeader";
+import { ArrowsLeftRightIcon } from "@phosphor-icons/react";
+import { PageHead } from "@/client/components/optic";
 import { Button } from "@/client/components/ui/button";
 import { SearchPerformanceSourceToggle } from "@/client/features/search-performance/SearchPerformanceSourceToggle";
 import type { SearchPerformanceSource } from "@/types/schemas/search-performance";
@@ -20,11 +20,11 @@ export function SearchPerformanceHeader({
   description?: string;
 }) {
   return (
-    <PageHeader
+    <PageHead
       title="Search Performance"
       description={description}
       actions={
-        <>
+        <div className="flex flex-wrap items-center gap-2">
           {onSourceChange ? (
             <SearchPerformanceSourceToggle
               value={source}
@@ -43,11 +43,11 @@ export function SearchPerformanceHeader({
                 />
               }
             >
-              <ArrowLeftRight data-icon="inline-start" />
+              <ArrowsLeftRightIcon data-icon="inline-start" />
               Change property
             </Button>
           ) : null}
-        </>
+        </div>
       }
     />
   );

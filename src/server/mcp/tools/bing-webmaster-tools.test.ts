@@ -8,7 +8,7 @@ import {
 import { makeToolContext } from "./tool-test-support";
 
 const mocks = vi.hoisted(() => ({
-  getProjectForOrganization: vi.fn(),
+  getAccessibleProject: vi.fn(),
   getPerformance: vi.fn(),
   getSummary: vi.fn(),
   getCrawl: vi.fn(),
@@ -18,7 +18,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock("cloudflare:workers", () => ({ env: {} }));
 vi.mock("@/server/features/projects/services/ProjectService", () => ({
   ProjectService: {
-    getProjectForOrganization: mocks.getProjectForOrganization,
+    getAccessibleProject: mocks.getAccessibleProject,
   },
 }));
 vi.mock("@/server/features/bing/services/BingService", () => ({
@@ -34,7 +34,7 @@ const toolContext = makeToolContext();
 
 describe("get_bing_search_performance", () => {
   beforeEach(() => {
-    mocks.getProjectForOrganization.mockResolvedValue({
+    mocks.getAccessibleProject.mockResolvedValue({
       id: "project_1",
       locationCode: 2840,
       languageCode: "en",
@@ -138,7 +138,7 @@ describe("get_bing_search_performance", () => {
 
 describe("inspect_bing_urls", () => {
   beforeEach(() => {
-    mocks.getProjectForOrganization.mockResolvedValue({
+    mocks.getAccessibleProject.mockResolvedValue({
       id: "project_1",
       locationCode: 2840,
       languageCode: "en",
@@ -199,7 +199,7 @@ describe("inspect_bing_urls", () => {
 
 describe("get_bing_crawl_stats", () => {
   beforeEach(() => {
-    mocks.getProjectForOrganization.mockResolvedValue({
+    mocks.getAccessibleProject.mockResolvedValue({
       id: "project_1",
       locationCode: 2840,
       languageCode: "en",

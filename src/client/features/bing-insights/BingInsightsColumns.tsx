@@ -1,4 +1,4 @@
-import { createAppColumnHelper } from "@/client/components/table/appTable";
+import { createColumnHelper } from "@tanstack/react-table";
 import { SortableHeader } from "@/client/components/table/SortableHeader";
 import { safeHttpUrl } from "@/shared/safe-url";
 import {
@@ -16,7 +16,7 @@ const rightAligned = {
   cellClassName: "text-right tabular-nums",
 } as const;
 
-const helper = createAppColumnHelper<BingPerformanceRow>();
+const helper = createColumnHelper<BingPerformanceRow>();
 
 function keyLabel(groupBy: BingGroupBy): string {
   if (groupBy === "date") return "Date";
@@ -26,7 +26,7 @@ function keyLabel(groupBy: BingGroupBy): string {
 
 export function buildBingColumns(groupBy: BingGroupBy) {
   const isPage = groupBy === "page";
-  return helper.columns([
+  return [
     helper.accessor("key", {
       header: ({ column }) => (
         <SortableHeader
@@ -89,5 +89,5 @@ export function buildBingColumns(groupBy: BingGroupBy) {
       },
       meta: rightAligned,
     }),
-  ]);
+  ];
 }

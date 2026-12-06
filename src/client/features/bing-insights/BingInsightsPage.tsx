@@ -1,19 +1,17 @@
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { type SortingState } from "@tanstack/react-table";
-import { SlidersHorizontal } from "lucide-react";
+import { SlidersHorizontalIcon } from "@phosphor-icons/react";
 import { toast } from "sonner";
 import { QueryError } from "@/client/components/QueryState";
-import { ExportMenu } from "@/client/components/ExportMenu";
+import { ExportMenu } from "@/client/components/optic";
 import { Badge } from "@/client/components/ui/badge";
 import { Button } from "@/client/components/ui/button";
 import { Spinner } from "@/client/components/ui/spinner";
-import { SkeletonTableRows } from "@/client/components/SkeletonPresets";
 import { Skeleton } from "@/client/components/ui/skeleton";
 import { DataTable, useDataTable } from "@/client/components/table/DataTable";
-import { DataTableTabs } from "@/client/components/table/DataTableToolbar";
 import { TablePagination } from "@/client/components/table/TablePagination";
-import { TabsTrigger } from "@/client/components/ui/tabs";
+import { Tabs, TabsList, TabsTrigger } from "@/client/components/ui/tabs";
 import { BingConnectionCard } from "@/client/features/integrations/BingConnectionCard";
 import { SearchPerformanceHeader } from "@/client/features/search-performance/SearchPerformanceHeader";
 import { buildBingColumns } from "@/client/features/bing-insights/BingInsightsColumns";
@@ -179,8 +177,10 @@ export function BingInsightsPage({
                 <Skeleton key={i} className="h-[4.5rem] rounded-xl" />
               ))}
             </div>
-            <div className="overflow-hidden rounded-xl border border-border bg-card">
-              <SkeletonTableRows className="p-4" />
+            <div className="space-y-2 overflow-hidden rounded-xl border border-border bg-card p-4">
+              {[0, 1, 2, 3, 4].map((i) => (
+                <Skeleton key={i} className="h-8 w-full" />
+              ))}
             </div>
           </div>
         ) : summaryQuery.isError || query.isError ? (
@@ -214,37 +214,45 @@ export function BingInsightsPage({
             />
 
             {query.isPending ? (
-              <div className="overflow-hidden rounded-xl border border-border bg-card">
-                <SkeletonTableRows className="p-4" />
+              <div className="space-y-2 overflow-hidden rounded-xl border border-border bg-card p-4">
+                {[0, 1, 2, 3, 4].map((i) => (
+                  <Skeleton key={i} className="h-8 w-full" />
+                ))}
               </div>
             ) : (
               <div className="overflow-hidden rounded-xl border border-border bg-card">
-                <DataTableTabs
-                  value={tab}
-                  onValueChange={(val) => {
-                    const next = BING_TABS.find((item) => item === val);
-                    if (!next) return;
-                    setTab(next);
-                    setSorting(sortingForTab(next));
-                    setPage(1);
-                  }}
-                  actions={
-                    <ExportMenu
-                      actions={["sheets", "csv"]}
-                      onExport={(target) => void handleExport(target)}
-                      busy={isExporting}
-                      disabled={filteredRows.length === 0}
-                    />
-                  }
-                >
-                  <TabsTrigger value="striking">
-                    {data?.connected
-                      ? `Striking distance (${data.strikingDistance.length})`
-                      : "Striking distance"}
-                  </TabsTrigger>
-                  <TabsTrigger value="queries">Queries</TabsTrigger>
-                  <TabsTrigger value="pages">Pages</TabsTrigger>
-                </DataTableTabs>
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-2.5">
+                  <Tabs
+                    value={tab}
+                    onValueChange={(val: string) => {
+                      const next = BING_TABS.find((item) => item === val);
+                      if (!next) return;
+                      setTab(next);
+                      setSorting(sortingForTab(next));
+                      setPage(1);
+                    }}
+                  >
+                    <TabsList>
+                      <TabsTrigger value="striking">
+                        {data?.connected
+                          ? `Striking distance (${data.strikingDistance.length})`
+                          : "Striking distance"}
+                      </TabsTrigger>
+                      <TabsTrigger value="queries">Queries</TabsTrigger>
+                      <TabsTrigger value="pages">Pages</TabsTrigger>
+                    </TabsList>
+                  </Tabs>
+                  <ExportMenu
+                    label="Export Bing performance"
+                    formats={["sheets", "csv"]}
+                    onExport={(target) => {
+                      if (target === "csv" || target === "sheets") {
+                        void handleExport(target);
+                      }
+                    }}
+                    disabled={isExporting || filteredRows.length === 0}
+                  />
+                </div>
 
                 <div className="flex flex-wrap items-center gap-2 border-b border-border px-4 py-2">
                   <Button
@@ -255,7 +263,7 @@ export function BingInsightsPage({
                     onClick={() => setShowFilters((current) => !current)}
                     title="Toggle table filters"
                   >
-                    <SlidersHorizontal data-icon="inline-start" />
+                    <SlidersHorizontalIcon data-icon="inline-start" />
                     Filters
                     {activeFilterCount > 0 ? (
                       <Badge size="sm">{activeFilterCount}</Badge>

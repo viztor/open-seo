@@ -1,19 +1,21 @@
 import { useQuery } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
-import { CardShell } from "@/client/components/CardShell";
+import { WarningIcon } from "@phosphor-icons/react";
 import { BingConnectionCard } from "@/client/features/integrations/BingConnectionCard";
 import { BingWebmasterLogo } from "@/client/features/integrations/BingWebmasterLogo";
 import { getBingSummary } from "@/serverFunctions/bing";
-import { moreDetailsClass } from "@/client/features/dashboard/cardParts";
-import {
-  MetricRow,
-  MetricsSkeleton,
-} from "@/client/features/dashboard/DashboardMetrics";
 import {
   formatCount,
   formatCtr,
   formatPosition,
 } from "@/client/features/search-performance/SearchPerformanceColumns";
+import {
+  DashPanel,
+  Ghost,
+  MetaParts,
+  PanelError,
+  PanelLink,
+  Stat,
+} from "./parts";
 
 export function BingCard({
   projectId,
@@ -47,66 +49,71 @@ export function BingCard({
       : null;
 
   return (
-    <CardShell
-      title="Bing Webmaster Tools Performance"
-      icon={<BingWebmasterLogo className="size-5" />}
+    <DashPanel
+      id="bing"
+      title="Bing performance"
+      icon={<BingWebmasterLogo className="size-4" />}
+      meta={
+        <MetaParts
+          parts={[
+            "Bing Webmaster Tools",
+            ...(days === null ? [] : [`last ${days} days`]),
+          ]}
+        />
+      }
       action={
-        <Link
+        <PanelLink
           to="/p/$projectId/search-performance"
           params={{ projectId }}
           search={{ source: "bing" }}
-          className={moreDetailsClass}
         >
-          View Bing insights →
-        </Link>
+          View Bing insights
+        </PanelLink>
       }
     >
-      <p className="mb-4 text-sm font-medium text-muted-foreground">
-        Bing Webmaster Tools
-        {days === null ? "" : ` · Last ${days} days`}
-      </p>
       {summaryQuery.isError ? (
-        <p className="text-sm text-muted-foreground">
-          Couldn&rsquo;t load Bing data. Try again shortly.
-        </p>
+        <PanelError
+          title="Couldn't load Bing data"
+          error={summaryQuery.error}
+          icon={WarningIcon}
+          retrying={summaryQuery.isFetching}
+          onRetry={() => void summaryQuery.refetch()}
+        />
       ) : !summaryData ? (
-        <MetricsSkeleton />
+        <div className="o-dash-body" aria-hidden>
+          <div className="o-dash-stats">
+            {[56, 64, 48, 44].map((width, index) => (
+              <div key={index} className="o-stat">
+                <Ghost width={72} height={6} />
+                <Ghost width={width} height={14} className="o-dash-ghost-v" />
+              </div>
+            ))}
+          </div>
+        </div>
       ) : !total ? (
-        <p className="text-sm text-muted-foreground">
-          No Bing data yet — it can take a few days to appear after a property
-          is verified.
-        </p>
+        <div className="o-dash-body">
+          <div className="o-dash-chart-empty o-dash-fill">
+            No Bing data yet — it can take a few days to appear after a property
+            is verified.
+          </div>
+        </div>
       ) : (
-        <MetricRow
-          metrics={[
-            {
-              label: "Clicks",
-              value: formatCount(total.clicks),
-              change: null,
-              dotClass: "bg-chart-1",
-            },
-            {
-              label: "Impressions",
-              value: formatCount(total.impressions),
-              change: null,
-              dotClass: "bg-chart-2",
-            },
-            {
-              label: "Click-through rate",
-              value: formatCtr(total.ctr),
-              change: null,
-            },
-            {
-              label: "Average position",
-              value:
+        <div className="o-dash-body">
+          <dl className="o-dash-stats">
+            <Stat label="Clicks" value={formatCount(total.clicks)} />
+            <Stat label="Impressions" value={formatCount(total.impressions)} />
+            <Stat label="CTR" value={formatCtr(total.ctr)} />
+            <Stat
+              label="Avg position"
+              value={
                 total.position === undefined
                   ? "—"
-                  : formatPosition(total.position),
-              change: null,
-            },
-          ]}
-        />
+                  : formatPosition(total.position)
+              }
+            />
+          </dl>
+        </div>
       )}
-    </CardShell>
+    </DashPanel>
   );
 }

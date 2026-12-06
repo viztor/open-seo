@@ -5,8 +5,7 @@ import { Badge } from "@/client/components/ui/badge";
 import { Button } from "@/client/components/ui/button";
 import { Skeleton } from "@/client/components/ui/skeleton";
 import { QueryError } from "@/client/components/QueryState";
-import { CardShell } from "@/client/components/CardShell";
-import { PermissionHint } from "@/client/components/PermissionHint";
+import { Panel } from "@/client/components/optic";
 import { BingWebmasterLogo } from "@/client/features/integrations/BingWebmasterLogo";
 import { BingConnectOptions } from "@/client/features/integrations/BingConnectOptions";
 import { BingLinkErrorAlert } from "@/client/features/integrations/BingLinkErrorAlert";
@@ -170,18 +169,19 @@ export function BingConnectionCard({ projectId }: { projectId: string }) {
     removeAccountMutation.error;
 
   return (
-    <CardShell
-      title="Bing Webmaster Tools"
-      icon={<BingWebmasterLogo className="size-5" />}
-      action={
-        connectionQuery.isPending ? undefined : (
+    <Panel className="space-y-4 p-5">
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5">
+          <BingWebmasterLogo className="size-5" />
+          <h2 className="o-panel-title">Bing Webmaster Tools</h2>
+        </div>
+        {connectionQuery.isPending ? null : (
           <Badge variant={connected ? "success" : "outline"}>
             <span className="size-1.5 rounded-full bg-current" />
             {connected ? "Connected" : "Not connected"}
           </Badge>
-        )
-      }
-    >
+        )}
+      </div>
       <BingLinkErrorAlert className="mb-4" />
       {connectionQuery.isPending ? (
         <div
@@ -288,11 +288,11 @@ export function BingConnectionCard({ projectId }: { projectId: string }) {
         </p>
       ) : null}
       {connectionQuery.isSuccess && !canManage ? (
-        <PermissionHint
-          action="change this project's Bing connection"
-          className="mt-3"
-        />
+        <p className="mt-3 text-xs text-muted-foreground">
+          Only workspace owners and admins can change this project&rsquo;s Bing
+          connection.
+        </p>
       ) : null}
-    </CardShell>
+    </Panel>
   );
 }

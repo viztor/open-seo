@@ -1,4 +1,4 @@
-import { Line, LineChart } from "recharts";
+import { CartesianGrid, Line, LineChart, XAxis, YAxis } from "recharts";
 import { Badge } from "@/client/components/ui/badge";
 import { Button } from "@/client/components/ui/button";
 import { Input } from "@/client/components/ui/input";
@@ -11,11 +11,6 @@ import {
   TableHeader,
   TableRow,
 } from "@/client/components/ui/table";
-import {
-  ChartGrid,
-  ChartXAxis,
-  ChartYAxis,
-} from "@/client/components/ChartAxes";
 import {
   ChartContainer,
   ChartLegend,
@@ -52,18 +47,28 @@ function BingTrendChart({ data }: { data: BingTrafficRow[] }) {
       aria-label="Bing daily site traffic"
     >
       <LineChart data={data} margin={{ left: 8, right: 8, top: 8, bottom: 0 }}>
-        <ChartGrid />
-        <ChartXAxis
+        <CartesianGrid vertical={false} strokeDasharray="3 3" />
+        <XAxis
           dataKey="date"
           tickFormatter={formatDayTick}
           minTickGap={24}
+          tickLine={false}
+          axisLine={false}
         />
-        <ChartYAxis yAxisId="left" tickFormatter={formatAxis} width={56} />
-        <ChartYAxis
+        <YAxis
+          yAxisId="left"
+          tickFormatter={formatAxis}
+          width={56}
+          tickLine={false}
+          axisLine={false}
+        />
+        <YAxis
           yAxisId="right"
           orientation="right"
           tickFormatter={formatAxis}
           width={56}
+          tickLine={false}
+          axisLine={false}
         />
         <ChartTooltip content={<ChartTooltipContent />} />
         <ChartLegend content={<ChartLegendContent />} />

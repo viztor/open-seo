@@ -1,5 +1,5 @@
 import { Button } from "@/client/components/ui/button";
-import { Spinner } from "@/client/components/Spinner";
+import { Spinner } from "@/client/components/optic";
 import { QueryError } from "@/client/components/QueryState";
 import {
   Combobox,
@@ -12,7 +12,7 @@ import {
   ComboboxLabel,
   ComboboxList,
 } from "@/client/components/ui/combobox";
-import { Plus } from "lucide-react";
+import { PlusIcon } from "@phosphor-icons/react";
 import type { listBingSites } from "@/serverFunctions/bing";
 
 type BingAccount = Awaited<
@@ -121,7 +121,9 @@ export function BingAccountPicker({
       <div>
         <p className="mb-2 text-sm font-medium">Choose property</p>
         {loading ? (
-          <Spinner size="sm" label="Loading properties…" className="py-2" />
+          <div className="py-2">
+            <Spinner size="sm" label="Loading properties…" />
+          </div>
         ) : isError ? (
           <QueryError fallback="Couldn't load properties." onRetry={onRetry} />
         ) : (
@@ -237,7 +239,7 @@ export function BingAccountPicker({
           onClick={onAddAccount}
           disabled={saving}
         >
-          <Plus className="size-4" />
+          <PlusIcon className="size-4" />
           Add Bing account
         </Button>
       </div>
